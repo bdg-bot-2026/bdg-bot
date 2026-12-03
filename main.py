@@ -163,7 +163,7 @@ async def safe_send_message(app, text, markup=None, chat_id=None):
             text=text,
             parse_mode=ParseMode.HTML,
             reply_markup=markup,
-            disable_web_page_preview=False,
+            disable_web_page_preview=True,
         )
         return True
     except Exception as e:
@@ -276,12 +276,7 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
             f"📝 <b>REGISTER NOW — RAXI WIN</b>\n"
             f"{JOIN_LINK}"
         )
-        second_markup = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📝 Register Now (Raxi Win) 🚀", url=JOIN_LINK)],
-            [InlineKeyboardButton("🎮 Play Raxi Win 🏆", url="https://raxiwin.com")],
-            [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")],
-        ])
-        await safe_send_message(app, second_msg, markup=second_markup, chat_id=SECOND_CHANNEL_ID)
+        await safe_send_message(app, second_msg, markup=None, chat_id=SECOND_CHANNEL_ID)
 
     return sent_primary
 
