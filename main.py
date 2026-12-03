@@ -275,7 +275,10 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
             f"📝 <b>REGISTER NOW — RAXI WIN</b>\n"
             f"{JOIN_LINK}"
         )
-        await safe_send_message(app, second_msg, markup=None, chat_id=SECOND_CHANNEL_ID)
+        second_markup = InlineKeyboardMarkup([
+            [InlineKeyboardButton("📝 Register Now (Raxi Win)", url=JOIN_LINK)]
+        ])
+        await safe_send_message(app, second_msg, markup=second_markup, chat_id=SECOND_CHANNEL_ID)
 
     return sent_primary
 
