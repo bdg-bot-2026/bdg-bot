@@ -257,17 +257,6 @@ async def send_level_chart_alert(app, markup):
     await broadcast_dual_language(app, chart_msg, chart_msg, markup)
 
 
-async def send_second_group_register_link(app):
-    reg_msg = (
-        f"<b>REGISTER NOW — RAXI WIN</b>\n"
-        f"{JOIN_LINK}"
-    )
-    reg_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton("📝 Register Now (Raxi Win) 🚀", url=JOIN_LINK)]
-    ])
-    await safe_send_message(app, reg_msg, markup=reg_markup, chat_id=SECOND_CHANNEL_ID)
-
-
 async def send_prediction_signal(app, period_num, pred_text, color_text, markup):
     msg = (
         f"<b>💎 RAXI WIN ULTRA AI PREDICTION 💎</b>\n"
@@ -281,9 +270,18 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
     sent_primary = await safe_send_message(app, msg, markup=markup, chat_id=CHANNEL_ID)
 
     if SECOND_CHANNEL_ID and SECOND_CHANNEL_ID != CHANNEL_ID:
-        sent_second = await safe_send_message(app, msg, markup=markup, chat_id=SECOND_CHANNEL_ID)
-        if sent_second:
-            await send_second_group_register_link(app)
+        second_msg = (
+            f"{msg}\n"
+            f"───────────────────\n"
+            f"📝 <b>REGISTER NOW — RAXI WIN</b>\n"
+            f"{JOIN_LINK}"
+        )
+        second_markup = InlineKeyboardMarkup([
+            [InlineKeyboardButton("📝 Register Now (Raxi Win) 🚀", url=JOIN_LINK)],
+            [InlineKeyboardButton("🎮 Play Raxi Win 🏆", url="https://raxiwin.com")],
+            [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")],
+        ])
+        await safe_send_message(app, second_msg, markup=second_markup, chat_id=SECOND_CHANNEL_ID)
 
     return sent_primary
 
