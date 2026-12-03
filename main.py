@@ -16,24 +16,28 @@ from telegram.constants import ParseMode
 # ==========================================
 app_web = Flask(__name__)
 
-@app_web.route('/')
+
+@app_web.route("/")
 def home():
     return "Bot status: ONLINE (Raxi Win Indian Time Schedule & Ultra AI Active)"
 
+
 def run_web():
     port = int(os.environ.get("PORT", 8080))
-    app_web.run(host='0.0.0.0', port=port, use_reloader=False)
+    app_web.run(host="0.0.0.0", port=port, use_reloader=False)
 
 
 # ==========================================
 # 🤖 Telegram Bot Configurations
 # ==========================================
-TOKEN = os.environ.get("BOT_TOKEN", "8937609482:AAFB3oMP4s70s5L4krgetPVDw761FEW2wcI").strip()
+TOKEN = os.environ.get(
+    "BOT_TOKEN", "8937609482:AAFB3oMP4s70s5L4krgetPVDw761FEW2wcI"
+).strip()
 CHANNEL_ID = int(os.environ.get("CHANNEL_ID", "-1003744216692"))
 SECOND_CHANNEL_ID = int(os.environ.get("SECOND_CHANNEL_ID", "-1002286351895"))
 JOIN_LINK = os.environ.get(
     "JOIN_LINK",
-    "https://www.raxi.video/#/register?invitationCode=83743406780"
+    "https://www.raxi.video/#/register?invitationCode=83743406780",
 ).strip()
 
 current_pattern = []
@@ -48,10 +52,11 @@ prediction_history = deque(maxlen=100)
 # ==========================================
 def get_ist_time():
     try:
-        ist_tz = pytz.timezone('Asia/Kolkata')
+        ist_tz = pytz.timezone("Asia/Kolkata")
         return datetime.now(ist_tz)
     except Exception:
         return datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+
 
 def get_current_1min_period():
     now_utc = datetime.now(timezone.utc)
@@ -78,7 +83,7 @@ def analytical_ai_trend_evaluator():
         "MIRROR_REFLECTION": 8,
         "FIBONACCI_STEP": 8,
         "MOMENTUM_WAVE": 8,
-        "ALTERNATE_CLUSTER": 7
+        "ALTERNATE_CLUSTER": 7,
     }
 
     if len(prediction_history) >= 5:
@@ -123,6 +128,7 @@ def analytical_ai_trend_evaluator():
 
     return pattern
 
+
 def get_high_tech_ai_prediction():
     global current_pattern, pattern_index, prediction_history
     if not current_pattern or pattern_index >= len(current_pattern):
@@ -157,7 +163,7 @@ async def safe_send_message(app, text, markup=None, chat_id=None):
             text=text,
             parse_mode=ParseMode.HTML,
             reply_markup=markup,
-            disable_web_page_preview=False
+            disable_web_page_preview=False,
         )
         return True
     except Exception as e:
@@ -280,8 +286,10 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
             await send_second_group_register_link(app)
 
     return sent_primary
-    async def send_mid_session_alert(app, markup):
-        full_msg = (    
+
+
+async def send_mid_session_alert(app, markup):
+    full_msg = (
         f"💎 🔔 <b>MID-SESSION PROFIT ALERT / हाफ-टाइम प्रॉफिट नोटिस / সেশনের মাঝামাঝি প্রফিট নোটিশ</b> 🔔 💎\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         f"🇬🇧 <b>ENGLISH:</b>\n"
@@ -366,7 +374,7 @@ async def send_next_session_info(app, next_session_name, time_str):
 
     markup = InlineKeyboardMarkup([
         [InlineKeyboardButton("🎮 Play Raxi Win 🏆", url="https://raxiwin.com")],
-        [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")]
+        [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")],
     ])
     await broadcast_dual_language(app, full_msg, en_hi_msg, markup)
 
@@ -380,13 +388,13 @@ async def send_auto_prediction(app):
 
     keyboard = [
         [InlineKeyboardButton("🎮 Play Raxi Win 🏆", url="https://raxiwin.com")],
-        [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")]
+        [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")],
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
 
     alert_markup = InlineKeyboardMarkup([
         [InlineKeyboardButton("🚀 Ready & Deposit", url="https://raxiwin.com")],
-        [InlineKeyboardButton("📢 Channel Link", url="https://t.me/RexiWinAIPrediction")]
+        [InlineKeyboardButton("📢 Channel Link", url="https://t.me/RexiWinAIPrediction")],
     ])
 
     sessions = [
@@ -437,7 +445,7 @@ async def send_auto_prediction(app):
         try:
             now = get_ist_time()
             current_hm = (now.hour, now.minute)
-            current_date_str = now.strftime('%Y-%m-%d')
+            current_date_str = now.strftime("%Y-%m-%d")
 
             sent_keys = {k for k in sent_keys if k.startswith(current_date_str)}
             in_any_prediction_window = False
@@ -460,7 +468,7 @@ async def send_auto_prediction(app):
                         sent_keys.add(key)
 
                 # ৩. Prediction Window (:00 থেকে :35 পর্যন্ত)
-                if (now.hour == s["pred_hour"] and now.minute <= s["pred_max_minute"]):
+                if now.hour == s["pred_hour"] and now.minute <= s["pred_max_minute"]:
                     in_any_prediction_window = True
                     period_num = get_current_1min_period()
                     if period_num != last_sent_period:
@@ -468,7 +476,9 @@ async def send_auto_prediction(app):
                         pred_text = "SMALL" if pred == "SMALL" else "BIG"
                         color_text = get_smart_trend_color(pred_text)
 
-                        sent_ok = await send_prediction_signal(app, period_num, pred_text, color_text, reply_markup)
+                        sent_ok = await send_prediction_signal(
+                            app, period_num, pred_text, color_text, reply_markup
+                        )
                         if sent_ok:
                             print(f"[{s_name}] Signal sent for period: {period_num}")
                             last_sent_period = period_num
@@ -491,7 +501,9 @@ async def send_auto_prediction(app):
                 if current_hm == s["next_time"]:
                     key = f"{current_date_str}_{s_name}_NEXT"
                     if key not in sent_keys:
-                        await send_next_session_info(app, s["next_session_name"], s["next_time_str"])
+                        await send_next_session_info(
+                            app, s["next_session_name"], s["next_time_str"]
+                        )
                         sent_keys.add(key)
 
             if not in_any_prediction_window:
@@ -527,6 +539,6 @@ async def main():
 
     await send_auto_prediction(app)
 
+
 if __name__ == "__main__":
     asyncio.run(main())
-    
