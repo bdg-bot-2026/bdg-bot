@@ -281,7 +281,7 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
 
     return sent_primary
     async def send_mid_session_alert(app, markup):
-    full_msg = (
+        full_msg = (    
         f"💎 🔔 <b>MID-SESSION PROFIT ALERT / हाफ-टाइम प्रॉफिट नोटिस / সেশনের মাঝামাঝি প্রফিট নোটিশ</b> 🔔 💎\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         f"🇬🇧 <b>ENGLISH:</b>\n"
