@@ -271,8 +271,7 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
 
     if SECOND_CHANNEL_ID and SECOND_CHANNEL_ID != CHANNEL_ID:
         second_msg = (
-            f"{msg}\n"
-            f"───────────────────\n"
+            f"{msg}\n\n"
             f"📝 <b>REGISTER NOW — RAXI WIN</b>\n"
             f"{JOIN_LINK}"
         )
