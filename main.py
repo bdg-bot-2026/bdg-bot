@@ -30,6 +30,11 @@ def run_web():
 # ==========================================
 TOKEN = os.environ.get("BOT_TOKEN", "8937609482:AAFB3oMP4s70s5L4krgetPVDw761FEW2wcI").strip()
 CHANNEL_ID = int(os.environ.get("CHANNEL_ID", "-1003744216692"))
+SECOND_CHANNEL_ID = int(os.environ.get("SECOND_CHANNEL_ID", "-1002286351895"))
+JOIN_LINK = os.environ.get(
+    "JOIN_LINK",
+    "https://www.raxi.video/#/register?invitationCode=83743406780"
+).strip()
 
 current_pattern = []
 pattern_index = 0
@@ -144,22 +149,31 @@ def get_smart_trend_color(pred_text):
 # ==========================================
 # 📢 Safe Sender & Supporting Message Functions
 # ==========================================
-async def safe_send_message(app, text, markup=None):
+async def safe_send_message(app, text, markup=None, chat_id=None):
+    target_chat = chat_id if chat_id is not None else CHANNEL_ID
     try:
         await app.bot.send_message(
-            chat_id=CHANNEL_ID,
+            chat_id=target_chat,
             text=text,
             parse_mode=ParseMode.HTML,
-            reply_markup=markup
+            reply_markup=markup,
+            disable_web_page_preview=False
         )
         return True
     except Exception as e:
-        print(f"[SEND ERROR] Target {CHANNEL_ID}: {e}")
+        print(f"[SEND ERROR] Target {target_chat}: {e}")
         return False
 
 
+async def broadcast_dual_language(app, full_msg, en_hi_msg, markup=None):
+    primary_ok = await safe_send_message(app, full_msg, markup=markup, chat_id=CHANNEL_ID)
+    if SECOND_CHANNEL_ID and SECOND_CHANNEL_ID != CHANNEL_ID:
+        await safe_send_message(app, en_hi_msg, markup=markup, chat_id=SECOND_CHANNEL_ID)
+    return primary_ok
+
+
 async def send_ready_alert(app, session_name, markup):
-    alert_msg = (
+    full_msg = (
         f"<b>RAXI WIN VIP PREDICTION 1 Min:</b>\n"
         f"🚨 🔥 <b>ATTENTION: {session_name} IS ABOUT TO START!</b> 🔥 🚨\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -186,7 +200,29 @@ async def send_ready_alert(app, session_name, markup):
         f"📱 <b>এক ফোনে এক আইডি:</b> একটা ফোনে দুটো আইডি লগইন করবেন না।\n"
         f"📶 <b>ওয়াইফাই সতর্কবার্তা:</b> ওয়াইফাই প্লে বা পাবলিক নেটওয়ার্ক এড়িয়ে চলুন।"
     )
-    await safe_send_message(app, alert_msg, markup)
+
+    en_hi_msg = (
+        f"<b>RAXI WIN VIP PREDICTION 1 Min:</b>\n"
+        f"🚨 🔥 <b>ATTENTION: {session_name} IS ABOUT TO START!</b> 🔥 🚨\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🎯 <b>Get ready &amp; prepare your account! / तैयार हो जाइए!</b>\n\n"
+        f"🇬🇧 <b>ENGLISH:</b>\n"
+        f"💎 <b>Maintain Balance:</b> Follow safe 1-10 Level Martingale.\n"
+        f"🛡️ <b>3x Turnover Rule:</b> Complete 3x betting of your deposit amount before withdrawal.\n"
+        f"🚫 <b>No Illegal Bets:</b> Do NOT place Big &amp; Small together.\n"
+        f"⚠️ <b>No Red/Green Mix:</b> Do not bet on Red &amp; Green simultaneously.\n"
+        f"📱 <b>Single Device:</b> Do not use 2 accounts on 1 phone.\n"
+        f"📶 <b>Network:</b> Avoid public Wi-Fi.\n\n"
+        f"🇮🇳 <b>हिंदी (HINDI):</b>\n"
+        f"💎 <b>बैलेंस बनाए रखें:</b> सुरक्षित 1-10 लेवल मार्टिंगेल फॉलो करें।\n"
+        f"🛡️ <b>3x टर्नओवर नियम:</b> विथड्रॉल से पहले 3x बेटिंग पूरी करें।\n"
+        f"🚫 <b>कोई अवैध शर्त नहीं:</b> Big और Small एकसाथ न लगाएं।\n"
+        f"⚠️ <b>रेड/ग्रीन मिक्स न करें:</b> एकसाथ दोनों पर बेट न लगाएं।\n"
+        f"📱 <b>एक डिवाइस नियम:</b> एक फोन में दो आईडी लॉगिन न करें।\n"
+        f"📶 <b>नेटवर्क चेतावनी:</b> पब्लिक वाई-फाई का उपयोग न करें।"
+    )
+
+    await broadcast_dual_language(app, full_msg, en_hi_msg, markup)
 
 
 async def send_level_chart_alert(app, markup):
@@ -212,7 +248,18 @@ async def send_level_chart_alert(app, markup):
         f"📌 <b>Up to Level 10 Total: ₹3,672</b>\n"
         f"📌 <b>Up to Level 12 Total: ₹18,172</b>"
     )
-    await safe_send_message(app, chart_msg, markup)
+    await broadcast_dual_language(app, chart_msg, chart_msg, markup)
+
+
+async def send_second_group_register_link(app):
+    reg_msg = (
+        f"<b>REGISTER NOW — RAXI WIN</b>\n"
+        f"{JOIN_LINK}"
+    )
+    reg_markup = InlineKeyboardMarkup([
+        [InlineKeyboardButton("📝 Register Now (Raxi Win) 🚀", url=JOIN_LINK)]
+    ])
+    await safe_send_message(app, reg_msg, markup=reg_markup, chat_id=SECOND_CHANNEL_ID)
 
 
 async def send_prediction_signal(app, period_num, pred_text, color_text, markup):
@@ -225,11 +272,16 @@ async def send_prediction_signal(app, period_num, pred_text, color_text, markup)
         f"───────────────────\n"
         f"💡 Recommended: Safe 1-10 Level Martingale"
     )
-    return await safe_send_message(app, msg, markup)
+    sent_primary = await safe_send_message(app, msg, markup=markup, chat_id=CHANNEL_ID)
 
+    if SECOND_CHANNEL_ID and SECOND_CHANNEL_ID != CHANNEL_ID:
+        sent_second = await safe_send_message(app, msg, markup=markup, chat_id=SECOND_CHANNEL_ID)
+        if sent_second:
+            await send_second_group_register_link(app)
 
-async def send_mid_session_alert(app, markup):
-    profit_alert_msg = (
+    return sent_primary
+    async def send_mid_session_alert(app, markup):
+    full_msg = (
         f"💎 🔔 <b>MID-SESSION PROFIT ALERT / हाफ-टाइम प्रॉफिट नोटिस / সেশনের মাঝামাঝি প্রফিট নোটিশ</b> 🔔 💎\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         f"🇬🇧 <b>ENGLISH:</b>\n"
@@ -244,11 +296,25 @@ async def send_mid_session_alert(app, markup):
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         f"💡 <i>Tip: Control your emotions &amp; follow strict Money Management!</i>"
     )
-    await safe_send_message(app, profit_alert_msg, markup)
+
+    en_hi_msg = (
+        f"💎 🔔 <b>MID-SESSION PROFIT ALERT / हाफ-टाइम प्रॉफिट नोटिस</b> 🔔 💎\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+        f"🇬🇧 <b>ENGLISH:</b>\n"
+        f"🎯 <b>Are you in Profit?</b> If you have already achieved your targeted win/profit, you can <b>conclude your trading session for today here!</b>\n"
+        f"🚫 There is no need to take further risks in the remaining periods. Secure your profit and wait for the next session! 💰✨\n\n"
+        f"🇮🇳 <b>हिंदी (HINDI):</b>\n"
+        f"🎯 <b>क्या आप प्रॉफिट में हैं?</b> अगर आपने अपना आज का टारगेट प्रॉफिट पूरा कर लिया है, तो आप <b>आज के लिए अपनी ट्रेडिंग यहीं समाप्त कर सकते हैं!</b>\n"
+        f"🚫 आगे के पीरियड्स में रिस्क लेने की कोई जरूरत नहीं है। अपना प्रॉफिट सुरक्षित करें और अगले सेशन का इंतजार करें! 💰✨\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"💡 <i>Tip: Control your emotions &amp; follow strict Money Management!</i>"
+    )
+
+    await broadcast_dual_language(app, full_msg, en_hi_msg, markup)
 
 
 async def send_team_building_message(app, markup):
-    team_msg = (
+    full_msg = (
         f"💎 👥 <b>TEAM BUILDING &amp; DAILY INCOME / टीम बिल्डिंग और इनकम / টিম বিল্ডিং ও ডেইলি ইনকাম</b> 👥 💎\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         f"🇬🇧 <b>ENGLISH:</b>\n"
@@ -260,11 +326,23 @@ async def send_team_building_message(app, markup):
         f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         f"🔗 <i>Share your referral link now &amp; start building your empire!</i>"
     )
-    await safe_send_message(app, team_msg, markup)
+
+    en_hi_msg = (
+        f"💎 👥 <b>TEAM BUILDING &amp; DAILY INCOME / टीम बिल्डिंग और इनकम</b> 👥 💎\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+        f"🇬🇧 <b>ENGLISH:</b>\n"
+        f"🎯 <b>Want to maximize your earnings?</b> Build your own VIP prediction team! Refer your friends, create a strong team, and earn massive daily commissions automatically! 🚀💰\n\n"
+        f"🇮🇳 <b>हिंदी (HINDI):</b>\n"
+        f"🎯 <b>अपनी कमाई बढ़ाना चाहते हैं?</b> अपनी खुद की VIP टीम बनाएं! दोस्तों को रेफर करें और हर दिन शानदार कमिशन और पैसिव इनकम कमाएं! 🚀💰\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🔗 <i>Share your referral link now &amp; start building your empire!</i>"
+    )
+
+    await broadcast_dual_language(app, full_msg, en_hi_msg, markup)
 
 
 async def send_next_session_info(app, next_session_name, time_str):
-    next_msg = (
+    full_msg = (
         f"💎 ⏰ <b>NEXT SESSION INFO / अगली सेशन की जानकारी / পরবর্তী সেশনের তথ্য</b> ⏰ 💎\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         f"🇬🇧 🔹 <b>ENGLISH:</b>\n"
@@ -275,11 +353,22 @@ async def send_next_session_info(app, next_session_name, time_str):
         f"পরবর্তী সেশন: {time_str}-এ <b>{next_session_name}</b> শুরু হবে। প্রস্তুত থাকুন!\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━"
     )
+
+    en_hi_msg = (
+        f"💎 ⏰ <b>NEXT SESSION INFO / अगली सेशन की जानकारी</b> ⏰ 💎\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🇬🇧 🔹 <b>ENGLISH:</b>\n"
+        f"Next Session: {next_session_name} at {time_str}. Get ready!\n\n"
+        f"🇮🇳 🔸 <b>हिंदी (HINDI):</b>\n"
+        f"अगला सेशन: {time_str} पर <b>{next_session_name}</b> शुरू होगा। तैयार रहें!\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━━━━"
+    )
+
     markup = InlineKeyboardMarkup([
         [InlineKeyboardButton("🎮 Play Raxi Win 🏆", url="https://raxiwin.com")],
         [InlineKeyboardButton("📊 Join VIP Channel", url="https://t.me/RexiWinAIPrediction")]
     ])
-    await safe_send_message(app, next_msg, markup)
+    await broadcast_dual_language(app, full_msg, en_hi_msg, markup)
 
 
 # ==========================================
@@ -426,7 +515,10 @@ async def main():
     try:
         bot_info = await app.bot.get_me()
         chat_info = await app.bot.get_chat(CHANNEL_ID)
-        print(f"Bot Active: @{bot_info.username} | Connected To: {chat_info.title} ({CHANNEL_ID})")
+        print(f"Bot Active: @{bot_info.username} | Primary: {chat_info.title} ({CHANNEL_ID})")
+        if SECOND_CHANNEL_ID and SECOND_CHANNEL_ID != CHANNEL_ID:
+            second_info = await app.bot.get_chat(SECOND_CHANNEL_ID)
+            print(f"Second Target Connected: {second_info.title} ({SECOND_CHANNEL_ID})")
     except Exception as e:
         print(f"[STARTUP CHECK ERROR] Token/Channel check failed: {e}")
 
@@ -437,3 +529,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+    
